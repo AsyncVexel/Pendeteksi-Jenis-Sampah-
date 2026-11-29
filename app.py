@@ -21,29 +21,28 @@ st.set_page_config(
 # =================================
 
 # ==========================================
-# DESAIN ECO-SMART AI - HIGH CONTRAST
+
+# ==========================================
+# DESAIN ECO-SMART AI - FINAL HIGH CONTRAST
 # ==========================================
 
 st.markdown("""
 <style>
 
-/* Background utama */
+/* BACKGROUND UTAMA */
 .stApp {
     background-color: #F4F9F5 !important;
-    color: #183B2A !important;
 }
 
-/* Semua teks utama */
-.stApp,
+/* WARNA TEKS UMUM */
 .stApp p,
 .stApp span,
 .stApp label,
-.stApp li,
-.stApp div {
-    color: #183B2A;
+.stApp li {
+    color: #183B2A !important;
 }
 
-/* Judul */
+/* JUDUL */
 h1 {
     color: #087A45 !important;
     font-weight: 800 !important;
@@ -54,32 +53,57 @@ h2, h3, h4 {
     font-weight: 700 !important;
 }
 
-/* Teks markdown */
+/* TEKS MARKDOWN */
 [data-testid="stMarkdownContainer"] p,
 [data-testid="stMarkdownContainer"] li {
     color: #294B38 !important;
     font-size: 16px !important;
 }
 
-/* Label upload gambar */
+/* JUDUL WIDGET */
 [data-testid="stWidgetLabel"] p {
     color: #183B2A !important;
     font-weight: 700 !important;
-    font-size: 16px !important;
 }
 
-/* Area upload */
+/* KOTAK UPLOAD */
 [data-testid="stFileUploader"] section {
     background-color: #FFFFFF !important;
     border: 2px dashed #29945B !important;
     border-radius: 12px !important;
 }
 
-[data-testid="stFileUploader"] section * {
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploader"] section span,
+[data-testid="stFileUploader"] section small {
     color: #183B2A !important;
 }
 
-/* Tombol */
+/* TOMBOL UPLOAD */
+[data-testid="stFileUploader"] button {
+    background-color: #16834A !important;
+    color: #FFFFFF !important;
+    border: none !important;
+}
+
+[data-testid="stFileUploader"] button * {
+    color: #FFFFFF !important;
+}
+
+/* KOTAK HASIL DETEKSI DAN NOTIFIKASI */
+[data-testid="stAlert"] {
+    background-color: #E5F4E9 !important;
+    border: 1px solid #A6D5B4 !important;
+    border-radius: 10px !important;
+}
+
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] div {
+    color: #183B2A !important;
+}
+
+/* TOMBOL UTAMA */
 .stButton > button {
     background-color: #16834A !important;
     color: #FFFFFF !important;
@@ -94,17 +118,7 @@ h2, h3, h4 {
     color: #FFFFFF !important;
 }
 
-/* Informasi dan notifikasi */
-[data-testid="stAlert"] p {
-    color: #183B2A !important;
-}
-
-/* Tabel riwayat */
-[data-testid="stDataFrame"] {
-    background-color: #FFFFFF !important;
-}
-
-/* Kartu metrik */
+/* METRIK */
 [data-testid="stMetricValue"] {
     color: #087A45 !important;
     font-weight: bold !important;
@@ -114,13 +128,19 @@ h2, h3, h4 {
     color: #294B38 !important;
 }
 
-/* Footer */
+/* TABEL */
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF !important;
+}
+
+/* FOOTER */
 footer {
     visibility: hidden;
 }
 
 </style>
 """, unsafe_allow_html=True)
+
 
 
 st.markdown(
