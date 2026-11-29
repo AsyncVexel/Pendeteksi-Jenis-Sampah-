@@ -1,101 +1,228 @@
 
-import gradio as gr
+import streamlit as st
 import tensorflow as tf
 import numpy as np
 import json
+import pandas as pd
+
 from PIL import Image
+from datetime import datetime
 
-# Memuat model dan label
-model = tf.keras.models.load_model("model_sampah.keras")
+# =================================
+# KONFIGURASI HALAMAN
+# =================================
 
-with open("labels.json", "r") as f:
-    labels = json.load(f)
+st.set_page_config(
+    page_title="ECO-SMART AI",
+    page_icon="♻️",
+    layout="wide"
+)
 
-def deteksi_sampah(image):
-    if image is None:
-        return None, "Silakan unggah gambar sampah terlebih dahulu."
+# =================================
+# DESAIN
+# =================================
 
-    image = image.convert("RGB")
-    image = image.resize((224, 224))
+st.markdown("""
+<style>
+.stApp {
+    background-color: #f4f9f5;
+}
 
-    img_array = np.array(image, dtype=np.float32)
-    img_array = np.expand_dims(img_array, axis=0)
+.main-title {
+    text-align: center;
+    color: #16834a;
+    font-size: 38px;
+    font-weight: bold;
+}
 
-    # Normalisasi sudah terdapat di dalam model
-    prediction = model.predict(img_array, verbose=0)[0]
+.subtitle {
+    text-align: center;
+    color: #607568;
+}
 
-    hasil = {
-        labels[i]: float(prediction[i])
-        for i in range(len(labels))
-    }
+div.stButton > button {
+    background-color: #16834a;
+    color: white;
+    border-radius: 10px;
+    width: 100%;
+    padding: 12px;
+}
+</style>
+""", unsafe_allow_html=True)
 
-    index = int(np.argmax(prediction))
-    kategori = labels[index]
-    confidence = float(prediction[index]) * 100
+st.markdown(
+    '<div class="main-title">♻️ ECO-SMART AI</div>',
+    unsafe_allow_html=True
+)
 
-    if confidence < 60:
-        saran = (
-            "Hasil prediksi belum meyakinkan. "
-            "Coba gunakan foto yang lebih jelas."
+st.markdown(
+    '<div class="subtitle">Aplikasi Deteksi Sampah '
+    'Organik dan Nonorganik Berbasis AI</div>',
+    unsafe_allow_html=True
+)
+
+st.divider()
+
+# =================================
+# MEMUAT MODEL
+# =================================
+
+@st.cache_resource
+def load_model():
+    return tf.keras.models.load_model(
+        "model_sampah.keras",
+        compile=False
+    )
+
+@st.cache_data
+def load_labels():
+    with open("labels.json", "r") as f:
+        return json.load(f)
+
+try:
+    model = load_model()
+    labels = load_labels()
+except Exception as e:
+    st.error(f"Gagal memuat model AI: {e}")
+    st.stop()
+
+# =================================
+# RIWAYAT DETEKSI
+# =================================
+
+if "history" not in st.session_state:
+    st.session_state.history = []
+
+# =================================
+# INPUT GAMBAR
+# =================================
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    st.subheader("📸 Upload Gambar")
+
+    uploaded_file = st.file_uploader(
+        "Pilih foto sampah",
+        type=["jpg", "jpeg", "png"]
+    )
+
+    if uploaded_file:
+        image = Image.open(uploaded_file).convert("RGB")
+        st.image(
+            image,
+            caption="Gambar yang diunggah",
+            use_container_width=True
         )
-    elif kategori.lower() == "organik":
-        saran = (
-            "Saran: Pisahkan sampah organik. "
-            "Beberapa jenisnya dapat diolah menjadi kompos."
-        )
+
+with col2:
+
+    st.subheader("🔍 Hasil Deteksi")
+
+    if uploaded_file:
+
+        if st.button("MULAI DETEKSI"):
+
+            image_input = image.resize((224, 224))
+
+            array = np.array(
+                image_input,
+                dtype=np.float32
+            )
+
+            array = np.expand_dims(array, axis=0)
+
+            # Model sudah memiliki Rescaling layer
+            prediction = model.predict(
+                array,
+                verbose=0
+            )[0]
+
+            index = int(np.argmax(prediction))
+
+            kategori = labels[index]
+            confidence = float(prediction[index])
+
+            if confidence < 0.60:
+                st.warning(
+                    "Prediksi belum meyakinkan. "
+                    "Silakan coba foto yang lebih jelas."
+                )
+            elif kategori == "Organik":
+                st.success("🌱 SAMPAH ORGANIK")
+                st.info(
+                    "Saran: Pisahkan sampah organik "
+                    "dan pertimbangkan pengolahan menjadi kompos."
+                )
+            else:
+                st.success("♻️ SAMPAH NONORGANIK")
+                st.info(
+                    "Saran: Pisahkan berdasarkan bahan "
+                    "dan periksa kemungkinan daur ulang."
+                )
+
+            st.metric(
+                "Skor Prediksi",
+                f"{confidence * 100:.2f}%"
+            )
+
+            st.subheader("Probabilitas Kategori")
+
+            st.bar_chart({
+                labels[i]: float(prediction[i])
+                for i in range(len(labels))
+            })
+
+            st.session_state.history.append({
+                "Waktu": datetime.now().strftime(
+                    "%d-%m-%Y %H:%M:%S"
+                ),
+                "Kategori": kategori,
+                "Skor": f"{confidence * 100:.2f}%"
+            })
+
     else:
-        saran = (
-            "Saran: Pisahkan sampah nonorganik. "
-            "Periksa apakah bahan tersebut dapat digunakan kembali "
-            "atau didaur ulang."
-        )
+        st.info("Silakan unggah gambar terlebih dahulu.")
 
-    keterangan = (
-        f"### Hasil Deteksi: {kategori}\n"
-        f"**Skor prediksi: {confidence:.2f}%**\n\n"
-        f"{saran}"
+# =================================
+# RIWAYAT
+# =================================
+
+st.divider()
+
+st.subheader("🕒 Riwayat Deteksi")
+
+if st.session_state.history:
+
+    df = pd.DataFrame(st.session_state.history)
+
+    st.dataframe(
+        df,
+        use_container_width=True
     )
 
-    return hasil, keterangan
+    csv = df.to_csv(index=False).encode("utf-8")
 
-
-with gr.Blocks(theme=gr.themes.Soft()) as demo:
-    gr.Markdown(
-        """
-        # 🌱 ECO-SMART AI
-        ### Aplikasi Deteksi Sampah Berbasis Artificial Intelligence
-
-        Unggah gambar untuk mengetahui kategori sampah.
-        """
+    st.download_button(
+        "📥 Download Riwayat CSV",
+        data=csv,
+        file_name="riwayat_deteksi.csv",
+        mime="text/csv"
     )
 
-    with gr.Row():
-        with gr.Column():
-            gambar = gr.Image(
-                type="pil",
-                label="Unggah Gambar Sampah"
-            )
-            tombol = gr.Button("🔍 Deteksi Sampah", variant="primary")
+else:
+    st.info("Belum ada riwayat deteksi.")
 
-        with gr.Column():
-            hasil = gr.Label(
-                label="Hasil Klasifikasi",
-                num_top_classes=2
-            )
-            saran = gr.Markdown(label="Informasi")
+# =================================
+# FOOTER
+# =================================
 
-    tombol.click(
-        fn=deteksi_sampah,
-        inputs=gambar,
-        outputs=[hasil, saran]
-    )
+st.divider()
 
-    gr.Markdown(
-        """
-        ---
-        **ECO-SMART AI** | Proyek Klasifikasi Sampah
-        """
-    )
-
-if __name__ == "__main__":
-    demo.launch()
+st.markdown("""
+<div style="text-align:center;color:gray;">
+    <b>ECO-SMART AI</b><br>
+    Artificial Intelligence for a Cleaner Environment ♻️
+</div>
+""", unsafe_allow_html=True)
