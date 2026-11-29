@@ -19,36 +19,109 @@ st.set_page_config(
 )
 
 # =================================
-# DESAIN
-# =================================
+
+# ==========================================
+# DESAIN ECO-SMART AI - HIGH CONTRAST
+# ==========================================
 
 st.markdown("""
 <style>
+
+/* Background utama */
 .stApp {
-    background-color: #f4f9f5;
+    background-color: #F4F9F5 !important;
+    color: #183B2A !important;
 }
 
-.main-title {
-    text-align: center;
-    color: #16834a;
-    font-size: 38px;
-    font-weight: bold;
+/* Semua teks utama */
+.stApp,
+.stApp p,
+.stApp span,
+.stApp label,
+.stApp li,
+.stApp div {
+    color: #183B2A;
 }
 
-.subtitle {
-    text-align: center;
-    color: #607568;
+/* Judul */
+h1 {
+    color: #087A45 !important;
+    font-weight: 800 !important;
 }
 
-div.stButton > button {
-    background-color: #16834a;
-    color: white;
-    border-radius: 10px;
-    width: 100%;
-    padding: 12px;
+h2, h3, h4 {
+    color: #126B40 !important;
+    font-weight: 700 !important;
 }
+
+/* Teks markdown */
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li {
+    color: #294B38 !important;
+    font-size: 16px !important;
+}
+
+/* Label upload gambar */
+[data-testid="stWidgetLabel"] p {
+    color: #183B2A !important;
+    font-weight: 700 !important;
+    font-size: 16px !important;
+}
+
+/* Area upload */
+[data-testid="stFileUploader"] section {
+    background-color: #FFFFFF !important;
+    border: 2px dashed #29945B !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stFileUploader"] section * {
+    color: #183B2A !important;
+}
+
+/* Tombol */
+.stButton > button {
+    background-color: #16834A !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: bold !important;
+    padding: 12px !important;
+}
+
+.stButton > button:hover {
+    background-color: #086637 !important;
+    color: #FFFFFF !important;
+}
+
+/* Informasi dan notifikasi */
+[data-testid="stAlert"] p {
+    color: #183B2A !important;
+}
+
+/* Tabel riwayat */
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF !important;
+}
+
+/* Kartu metrik */
+[data-testid="stMetricValue"] {
+    color: #087A45 !important;
+    font-weight: bold !important;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #294B38 !important;
+}
+
+/* Footer */
+footer {
+    visibility: hidden;
+}
+
 </style>
 """, unsafe_allow_html=True)
+
 
 st.markdown(
     '<div class="main-title">♻️ ECO-SMART AI</div>',
